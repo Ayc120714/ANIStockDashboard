@@ -30,25 +30,20 @@ export function ipoWatchlistAddOptions(opts) {
  * Filter add-stock Autocomplete options on Short Term / Long Term pages.
  * Empty query used to return every master symbol (~1200), which froze or hid the list.
  * Opening the box now lists current IPO stocks instead of an empty list.
+ * A typed letter lists every stock whose name starts with it.
+ * Sector and subsector are not used for matching.
  */
 export function filterWatchlistAddOptions(opts, inputValue, {
   minChars = WATCHLIST_ADD_MIN_QUERY_CHARS,
-  maxResults = WATCHLIST_ADD_MAX_RESULTS,
 } = {}) {
   const list = Array.isArray(opts) ? opts : [];
   const q = String(inputValue || '').trim().toLowerCase();
   if (q.length < minChars) return ipoWatchlistAddOptions(list);
+
   const matched = [];
   for (const opt of list) {
-    const {symbol, sector, subsector} = optionText(opt);
-    if (
-      symbol.toLowerCase().includes(q)
-      || sector.toLowerCase().includes(q)
-      || subsector.toLowerCase().includes(q)
-    ) {
-      matched.push(opt);
-      if (matched.length >= maxResults) break;
-    }
+    const {symbol} = optionText(opt);
+    if (symbol.toLowerCase().startsWith(q)) matched.push(opt);
   }
   return matched;
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { TableSection, TableTitle, TableWrapper, Table } from './SectorOutlook.styles';
-import { Alert, Box, TextField, Button, IconButton, Chip, CircularProgress, Autocomplete, Checkbox, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@mui/material';
+import { Alert, Box, TextField, Button, IconButton, Chip, CircularProgress, Checkbox, Dialog, DialogTitle, DialogContent, DialogActions, Typography } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
 import { MdRefresh, MdClose, MdDeleteSweep, MdSelectAll, MdContentCopy, MdCheck } from 'react-icons/md';
 import { fetchWatchlist, addToWatchlist, fetchWatchlistSignals, bulkDeleteFromWatchlist, removeFromWatchlist, backfillWatchlistMarketData, refreshWatchlistFundamentals } from '../api/watchlist';
@@ -15,7 +15,7 @@ import {
   prepareWatchlistMutationRefresh,
   resolveWatchlistRowsAfterFetch,
 } from '../utils/watchlistPageMutation';
-import { filterWatchlistAddOptions } from '../utils/watchlistSymbolPicker';
+import WatchlistAddSymbolPicker from '../components/WatchlistAddSymbolPicker';
 import OrderPanel from '../components/OrderPanel';
 import { useLocation, useNavigate } from 'react-router';
 import { runLiveMarketPageMountPoll, runWatchlistPageFetch } from '../utils/screenPageLoader';
@@ -840,24 +840,10 @@ function ShortTermPage() {
       </Dialog>
 
       <Box sx={{ display: 'flex', gap: 1, mb: 2, alignItems: 'flex-start', flexWrap: 'wrap' }}>
-        <Autocomplete
-          multiple
-          size="small"
+        <WatchlistAddSymbolPicker
           options={availableSymbols}
-          getOptionLabel={opt => typeof opt === 'string' ? opt : `${opt.symbol} — ${opt.sector || 'N/A'}`}
-          isOptionEqualToValue={(opt, val) => (opt.symbol || opt) === (val.symbol || val)}
-          filterOptions={(opts, { inputValue }) => filterWatchlistAddOptions(opts, inputValue)}
-          noOptionsText="IPO stocks, or type a symbol to search"
-          openOnFocus
           value={selectedStocks}
-          onChange={(_, newVal) => setSelectedStocks(newVal)}
-          renderInput={(params) => (
-            <TextField {...params} placeholder="Search & select stocks…" />
-          )}
-          renderTags={() => null}
-          sx={{ minWidth: 320, flex: 1 }}
-          autoHighlight
-          disableCloseOnSelect
+          onChange={setSelectedStocks}
         />
         <Button variant="contained" size="small" onClick={handleAddSelected}
           disabled={selectedStocks.length === 0 || adding}

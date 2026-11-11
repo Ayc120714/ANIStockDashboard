@@ -1,9 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {
-  filterWatchlistAddOptions,
-  WATCHLIST_ADD_MAX_RESULTS,
-} from './watchlistSymbolPicker';
+import {filterWatchlistAddOptions} from './watchlistSymbolPicker';
 
 describe('filterWatchlistAddOptions', () => {
   const opts = [
@@ -19,25 +16,63 @@ describe('filterWatchlistAddOptions', () => {
     expect(filterWatchlistAddOptions(opts, '   ').map((o) => o.symbol)).toEqual(['LUMINO', 'BHARATCOAL']);
   });
 
-  it('matches IPO tickers and company names after they are unioned into available-symbols', () => {
+  it('matches IPO tickers by stock name, not by sector or company subsector', () => {
     expect(filterWatchlistAddOptions(opts, 'lumino').map((o) => o.symbol)).toEqual(['LUMINO']);
     expect(filterWatchlistAddOptions(opts, 'bharatcoal').map((o) => o.symbol)).toEqual(['BHARATCOAL']);
-    expect(filterWatchlistAddOptions(opts, 'ipo').map((o) => o.symbol)).toEqual(['LUMINO']);
+    expect(filterWatchlistAddOptions(opts, 'ipo')).toEqual([]);
+    expect(filterWatchlistAddOptions(opts, 'industries')).toEqual([]);
   });
 
-  it('matches symbol, sector, and subsector and caps results', () => {
+  it('matches only the stock name and returns the complete prefix list', () => {
     expect(filterWatchlistAddOptions(opts, 'tcs').map(o => o.symbol)).toEqual(['TCS']);
-    expect(filterWatchlistAddOptions(opts, 'software').map(o => o.symbol)).toEqual(['TCS', 'INFY']);
-    const many = Array.from({length: 80}, (_, i) => ({symbol: `SYM${i}`, sector: 'IT', subsector: ''}));
-    expect(filterWatchlistAddOptions(many, 'sym')).toHaveLength(WATCHLIST_ADD_MAX_RESULTS);
+    expect(filterWatchlistAddOptions(opts, 'software')).toEqual([]);
+    expect(filterWatchlistAddOptions(opts, 'oil')).toEqual([]);
+    const letterGroup = Array.from({length: 80}, (_, i) => ({
+      symbol: `L${i}`,
+      sector: 'IT',
+      subsector: 'Software',
+    }));
+    expect(filterWatchlistAddOptions(letterGroup, 'l')).toHaveLength(80);
+  });
+
+  it('lists every symbol that starts with the typed letter, including LT', () => {
+    const containsLetter = Array.from({length: 55}, (_, i) => ({
+      symbol: `AA${String(i).padStart(2, '0')}L`,
+      sector: 'Misc',
+      subsector: '',
+    }));
+    const universe = [
+      ...containsLetter,
+      {symbol: 'LT', sector: 'Capital Goods', subsector: 'Engineering'},
+      {symbol: 'LTTS', sector: 'IT', subsector: 'Software'},
+      {symbol: 'LTIM', sector: 'IT', subsector: 'Software'},
+      {symbol: 'RELIANCE', sector: 'Energy', subsector: 'Oil'},
+    ];
+    const shown = filterWatchlistAddOptions(universe, 'L').map((o) => o.symbol);
+    expect(shown).toEqual(['LT', 'LTTS', 'LTIM']);
+    expect(shown).not.toContain('AA00L');
+    expect(shown).not.toContain('RELIANCE');
+
+    const letterGroup = Array.from({length: 80}, (_, i) => ({
+      symbol: `L${String(i).padStart(3, '0')}`,
+      sector: 'X',
+      subsector: '',
+    }));
+    letterGroup.push({symbol: 'LT', sector: 'Capital Goods', subsector: 'Engineering'});
+    const allStartingWithL = filterWatchlistAddOptions(letterGroup, 'l').map((o) => o.symbol);
+    expect(allStartingWithL).toHaveLength(81);
+    expect(allStartingWithL).toContain('LT');
   });
 
   it('is wired into Short Term and Long Term add-stock Autocomplete', () => {
     const st = fs.readFileSync(path.join(__dirname, '../pages/ShortTermPage.js'), 'utf8');
     const lt = fs.readFileSync(path.join(__dirname, '../pages/LongTermPage.js'), 'utf8');
-    expect(st).toMatch(/filterWatchlistAddOptions\(opts, inputValue\)/);
-    expect(lt).toMatch(/filterWatchlistAddOptions\(opts, inputValue\)/);
-    expect(st).toMatch(/openOnFocus/);
-    expect(lt).toMatch(/openOnFocus/);
+    const picker = fs.readFileSync(path.join(__dirname, '../components/WatchlistAddSymbolPicker.js'), 'utf8');
+    expect(st).toMatch(/WatchlistAddSymbolPicker/);
+    expect(lt).toMatch(/WatchlistAddSymbolPicker/);
+    expect(picker).toMatch(/filterWatchlistAddOptions\(options, query\)/);
+    expect(picker).toMatch(/filterOptions=\{\(opts\) => opts\}/);
+    expect(picker).not.toMatch(/opt\.sector/);
+    expect(picker).not.toMatch(/subsector/);
   });
 });
