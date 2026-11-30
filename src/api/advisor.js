@@ -366,6 +366,29 @@ export const fetchCupSixty = async ({
   return apiGet(`/advisor/signals/cup-sixty?${params.toString()}`);
 };
 
+/** Multi-TF candlestick / gap / chart patterns with probability scores. */
+export const fetchMtfTaSetups = async ({
+  timeframes = '1w,1d,4h,1h,15m,5m',
+  limit = 200,
+  symbol_limit = 600,
+  min_probability = 70,
+  breakouts_only = false,
+  side = '',
+  refresh = false,
+  cache_ttl_sec = 180,
+} = {}) => {
+  const params = new URLSearchParams();
+  params.set('timeframes', String(timeframes || '1w,1d,4h,1h,15m,5m'));
+  params.set('limit', String(limit));
+  params.set('symbol_limit', String(symbol_limit));
+  params.set('min_probability', String(min_probability));
+  params.set('cache_ttl_sec', String(cache_ttl_sec));
+  if (breakouts_only) params.set('breakouts_only', 'true');
+  if (side && String(side).trim()) params.set('side', String(side).trim().toUpperCase());
+  if (refresh) params.set('refresh', 'true');
+  return apiGet(`/advisor/signals/mtf-ta-setups?${params.toString()}`);
+};
+
 export const fetchRenkoSmartSignals = async ({
   limit = 10,
   symbol_limit = 1500,

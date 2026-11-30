@@ -121,6 +121,10 @@ export const LIVE_ML_RVOL_TYPES = Object.freeze(['unusual_volume']);
 /** Prev-day R1 1m cross with daily EMA stack — live push without ML score gate. */
 export const LIVE_PDR1_TYPES = Object.freeze(['pdr1_cross_1m']);
 export const LIVE_CUP60_TYPES = Object.freeze(['cup60_1d', 'cup60_1w']);
+export const LIVE_TA_BREAKOUT_TYPES = Object.freeze([
+  'ta_breakout_bullish',
+  'ta_breakout_bearish',
+]);
 export const LIVE_ML_STRUCTURE_TYPES = Object.freeze([
   'stage_analysis_breakout_watch',
   'stage_analysis_pullback',
@@ -201,13 +205,20 @@ export function isCup60Alert(row) {
   return LIVE_CUP60_TYPES.includes(type);
 }
 
+export function isTaBreakoutAlert(row) {
+  const type = String(row?.alert_type || '').trim().toLowerCase();
+  return LIVE_TA_BREAKOUT_TYPES.includes(type);
+}
+
 export function isStructure5mAlert(row) {
   const type = String(row?.alert_type || '').trim().toLowerCase();
   return LIVE_STRUCTURE_5M_TYPES.includes(type);
 }
 
 export function isEnabledLiveMlSetup(row) {
-  if (isPdr1CrossAlert(row) || isCup60Alert(row) || isStructure5mAlert(row)) return true;
+  if (isPdr1CrossAlert(row) || isCup60Alert(row) || isStructure5mAlert(row) || isTaBreakoutAlert(row)) {
+    return true;
+  }
   const type = String(row?.alert_type || '').trim();
   if (LIVE_ML_RENKO_TYPES.includes(type) || LIVE_ML_CLOSE_HIGH_TYPES.includes(type) || LIVE_ML_STRUCTURE_TYPES.includes(type)) {
     return true;
@@ -224,6 +235,10 @@ export function isMlHighConvictionAlert(row) {
   if (!row || isDemoAlert(row) || isVwapCrossAlert(row)) return false;
   // EMA-stack R1 breakout is a first-class live setup (no ML score required).
   if (isPdr1CrossAlert(row) || isCup60Alert(row) || isStructure5mAlert(row)) return true;
+  if (isTaBreakoutAlert(row)) {
+    const score = mlScoreFromAlert(row);
+    return score != null && score >= ML_ALERT_MIN_SCORE;
+  }
   if (!isEnabledLiveMlSetup(row)) return false;
   const score = mlScoreFromAlert(row);
   return score != null && score >= ML_ALERT_MIN_SCORE;

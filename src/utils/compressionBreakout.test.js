@@ -27,7 +27,7 @@ describe('compression breakout utils', () => {
         renewed_participation: false,
       }),
     ).toBe(3);
-    expect(formatEvidenceScore(4)).toBe('4/6');
+    expect(formatEvidenceScore(4)).toBe('4/7');
   });
 });
 
