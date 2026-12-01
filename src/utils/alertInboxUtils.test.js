@@ -1,9 +1,15 @@
+import fs from 'fs';
+import path from 'path';
 import {
   HOT_ALERT_RETENTION_DAYS,
+  LIVE_TA_BREAKOUT_TYPES,
   ML_ALERT_MIN_SCORE,
+  isEnabledLiveMlSetup,
   isInboxItemRead,
   isMlHighConvictionAlert,
+  isTaBreakoutAlert,
   isVwapCrossAlert,
+  mlScoreFromAlert,
   normalizeLiveAdvisorRows,
   relatedInboxReadKeys,
 } from './alertInboxUtils';
@@ -38,7 +44,6 @@ describe('live inbox ML alert policy', () => {
     expect(isInboxItemRead({ source: 'weekly_cross', id: 91 }, keys)).toBe(true);
     expect(isInboxItemRead({ source: 'live', id: 92 }, keys)).toBe(false);
   });
-});
 
   it('keeps prev-day R1 EMA-stack alerts on the live inbox without ML score', () => {
     expect(isMlHighConvictionAlert({ alert_type: 'pdr1_cross_1m', source: 'ml_setup' })).toBe(true);
@@ -54,4 +59,57 @@ describe('live inbox ML alert policy', () => {
     ]);
     expect(kept.map(r => r.symbol)).toEqual(['TCS']);
   });
+});
 
+describe('MTF TA breakout live inbox gate', () => {
+  it('recognizes bullish and bearish TA breakout types, including case and whitespace', () => {
+    expect(LIVE_TA_BREAKOUT_TYPES).toEqual(['ta_breakout_bullish', 'ta_breakout_bearish']);
+    expect(isTaBreakoutAlert({ alert_type: 'ta_breakout_bullish' })).toBe(true);
+    expect(isTaBreakoutAlert({ alert_type: 'ta_breakout_bearish' })).toBe(true);
+    expect(isTaBreakoutAlert({ alert_type: ' TA_BREAKOUT_BULLISH ' })).toBe(true);
+    expect(isTaBreakoutAlert({ alert_type: 'compression_breakout' })).toBe(false);
+    expect(isTaBreakoutAlert({ alert_type: 'ta_breakout' })).toBe(false);
+    expect(isTaBreakoutAlert({})).toBe(false);
+  });
+
+  it('treats TA breakouts as enabled live setups even when the score is missing', () => {
+    expect(isEnabledLiveMlSetup({ alert_type: 'ta_breakout_bullish' })).toBe(true);
+    expect(isEnabledLiveMlSetup({ alert_type: 'ta_breakout_bearish', ml_score: 0.4 })).toBe(true);
+  });
+
+  it('requires probability >= 0.70 and does not treat missing scores like PDR1/cup60', () => {
+    expect(isMlHighConvictionAlert({ alert_type: 'ta_breakout_bullish', source: 'live', ml_score: 0.7 })).toBe(true);
+    expect(isMlHighConvictionAlert({ alert_type: 'ta_breakout_bearish', source: 'live', ml_score: 70 })).toBe(true);
+    expect(isMlHighConvictionAlert({
+      alert_type: 'ta_breakout_bullish',
+      source: 'live',
+      signal_detail: { ml_score: 0.81 },
+    })).toBe(true);
+    expect(isMlHighConvictionAlert({ alert_type: 'ta_breakout_bullish', source: 'live', ml_score: 0.69 })).toBe(false);
+    expect(isMlHighConvictionAlert({ alert_type: 'ta_breakout_bearish', source: 'live' })).toBe(false);
+    expect(isMlHighConvictionAlert({ alert_type: 'ta_breakout_bullish', source: 'demo', ml_score: 0.99 })).toBe(false);
+    expect(mlScoreFromAlert({ ml_score: 82 })).toBeCloseTo(0.82);
+  });
+
+  it('shows high-conviction TA breakouts in the live inbox and drops weak or stale rows', () => {
+    const kept = normalizeLiveAdvisorRows([
+      { id: 11, symbol: 'RELIANCE', alert_type: 'ta_breakout_bullish', timestamp: hoursAgoIso(1), ml_score: 0.82, source: 'live' },
+      { id: 12, symbol: 'TCS', alert_type: 'ta_breakout_bearish', timestamp: hoursAgoIso(2), ml_score: 0.7, source: 'live' },
+      { id: 13, symbol: 'INFY', alert_type: 'ta_breakout_bullish', timestamp: hoursAgoIso(1), ml_score: 0.5, source: 'live' },
+      { id: 14, symbol: 'SBIN', alert_type: 'ta_breakout_bearish', timestamp: hoursAgoIso(1), source: 'live' },
+      { id: 15, symbol: 'HAL', alert_type: 'ta_breakout_bullish', timestamp: hoursAgoIso(24 * 5), ml_score: 0.95, source: 'live' },
+      { id: 16, symbol: 'DEMO', alert_type: 'ta_breakout_bullish', timestamp: hoursAgoIso(1), ml_score: 0.99, source: 'live' },
+    ]);
+    expect(kept.map((row) => row.symbol)).toEqual(['RELIANCE', 'TCS']);
+  });
+
+  it('keeps the mobile inbox helper on the same TA breakout score gate', () => {
+    const mobile = fs.readFileSync(
+      path.join(__dirname, '../../mobile_isolated/src/core/utils/alertInboxUtils.js'),
+      'utf8',
+    );
+    expect(mobile).toMatch(/LIVE_TA_BREAKOUT_TYPES = Object\.freeze\(\[\s*'ta_breakout_bullish',\s*'ta_breakout_bearish',/);
+    expect(mobile).toMatch(/if \(isTaBreakoutAlert\(row\)\) \{\s*const score = mlScoreFromAlert\(row\);\s*return score != null && score >= ML_ALERT_MIN_SCORE;/);
+    expect(mobile).toMatch(/isPdr1CrossAlert\(row\) \|\| isCup60Alert\(row\) \|\| isStructure5mAlert\(row\) \|\| isTaBreakoutAlert\(row\)/);
+  });
+});
