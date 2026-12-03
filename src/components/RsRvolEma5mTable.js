@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { TableTitle, TableWrapper, Table } from '../pages/SectorOutlook.styles';
 import { Box, Button, Chip, CircularProgress, Typography } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
@@ -34,7 +34,7 @@ const fmtNum = (v) => {
 
 const compact = { fontSize: 12, padding: '4px 6px', whiteSpace: 'nowrap' };
 
-export default function RsRvolEma5mTable() {
+export default function RsRvolEma5mTable({ active = true }) {
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -43,6 +43,7 @@ export default function RsRvolEma5mTable() {
   const [page, setPage] = useState(1);
   const [sortCol, setSortCol] = useState('relative_volume');
   const [sortDir, setSortDir] = useState('desc');
+  const snapshotSinceRef = useRef('');
 
   const load = useCallback(async ({ silent = false, forceNetwork = false } = {}) => {
     if (!silent) setLoading(true);
@@ -62,7 +63,10 @@ export default function RsRvolEma5mTable() {
         symbol_limit: 1500,
         rvol_min: 1.5,
         refresh: forceNetwork,
+        since: snapshotSinceRef.current,
       });
+      if (payload?.unchanged) return;
+      if (payload?.updated_at) snapshotSinceRef.current = payload.updated_at;
       const data = Array.isArray(payload?.data) ? payload.data : [];
       setRows(data);
       setScanSymbols(payload?.scan_symbols || data.length);
@@ -76,6 +80,16 @@ export default function RsRvolEma5mTable() {
   }, []);
 
   useEffect(() => {
+    if (!active) {
+      const cached = readPageCache(CACHE_KEY);
+      if (cached?.data?.length) {
+        setRows(cached.data);
+        setScanSymbols(cached.scanSymbols || cached.data.length);
+        setLastSync(cached.updatedAt || null);
+        setLoading(false);
+      }
+      return undefined;
+    }
     let cleanup;
     runLiveMarketPageMountPoll({
       load,
@@ -83,7 +97,7 @@ export default function RsRvolEma5mTable() {
       onCleanup: (fn) => { cleanup = fn; },
     });
     return () => { if (cleanup) cleanup(); };
-  }, [load]);
+  }, [load, active]);
 
   const sorted = useMemo(() => {
     const mul = sortDir === 'asc' ? 1 : -1;
@@ -129,7 +143,7 @@ export default function RsRvolEma5mTable() {
         </Button>
       </Box>
       {error ? <Typography color="error" sx={{ fontSize: 12, mb: 1 }}>{error}</Typography> : null}
-      {loading && rows.length === 0 ? (
+      {active && loading && rows.length === 0 ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', py: 3 }}><CircularProgress size={24} /></Box>
       ) : (
         <>

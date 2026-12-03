@@ -20,8 +20,12 @@ export const fetchLatestSignals = async (limit = 50) => {
   return data?.data ?? [];
 };
 
-export const fetchLatestSignalsPayload = async (limit = 50) => {
-  return apiGet(`/advisor/signals/latest?limit=${limit}`);
+export const fetchLatestSignalsPayload = async (limit = 50, options = {}) => {
+  const since = options && typeof options === 'object' ? options.since : '';
+  const params = new URLSearchParams();
+  params.set('limit', String(limit));
+  if (since) params.set('since', String(since));
+  return apiGet(`/advisor/signals/latest?${params.toString()}`);
 };
 
 /** Advisor-qualified weekly PSAR + SuperTrend + Fib entries (not user watchlist). */
@@ -38,9 +42,20 @@ export const fetchAdvisorWeeklyEntries = async ({
   return dedupeWeeklyEntriesBySymbol(data?.data ?? []);
 };
 
-export const fetchMonthlyMacdSetup = async (limit = 200) => {
-  const data = await apiGet(`/advisor/monthly-macd-setup?limit=${limit}`);
-  return data?.data ?? [];
+export const fetchMonthlyMacdSetup = async (limit = 200, options = {}) => {
+  const since = options && typeof options === 'object' ? options.since : '';
+  const params = new URLSearchParams();
+  params.set('limit', String(limit));
+  if (since) params.set('since', String(since));
+  const data = await apiGet(`/advisor/monthly-macd-setup?${params.toString()}`);
+  if (data?.unchanged) {
+    return { unchanged: true, updated_at: data.updated_at || since, data: [] };
+  }
+  return {
+    unchanged: false,
+    updated_at: data?.updated_at || null,
+    data: Array.isArray(data?.data) ? data.data : [],
+  };
 };
 
 /** Super-admin: user's next-week monitor symbol list. */
@@ -88,6 +103,7 @@ export const fetchEarlyDetectionRecent = async ({
   sqz_set = '',
   sort_by = 'wealth_rank',
   sort_dir = 'desc',
+  since = '',
 } = {}) => {
   const params = new URLSearchParams();
   params.set('timeframe', String(timeframe || 'daily'));
@@ -95,6 +111,7 @@ export const fetchEarlyDetectionRecent = async ({
   params.set('dedupe_symbol', dedupe_symbol ? 'true' : 'false');
   params.set('sort_by', String(sort_by || 'wealth_rank'));
   params.set('sort_dir', String(sort_dir || 'desc'));
+  if (since) params.set('since', String(since));
   if (lookback_days != null && lookback_days !== '') {
     params.set('lookback_days', String(lookback_days));
   }
@@ -176,11 +193,13 @@ export const fetchCustomRsMacdSetup = async ({
   limit = 400,
   setup_mode = 'or_signal',
   refresh = false,
+  since = '',
 } = {}) => {
   const params = new URLSearchParams();
   params.set('limit', String(limit));
   params.set('setup_mode', String(setup_mode || 'or_signal'));
   if (refresh) params.set('refresh', 'true');
+  if (since) params.set('since', String(since));
   return apiGet(`/advisor/signals/custom-rs-macd-weekly-setup?${params.toString()}`);
 };
 
@@ -247,6 +266,7 @@ export const fetchRsRvolEma5mSignals = async ({
   symbols = '',
   as_of = '',
   refresh = false,
+  since = '',
 } = {}) => {
   const params = new URLSearchParams();
   params.set('limit', String(limit));
@@ -255,6 +275,7 @@ export const fetchRsRvolEma5mSignals = async ({
   if (symbols && String(symbols).trim()) params.set('symbols', String(symbols).trim());
   if (as_of && String(as_of).trim()) params.set('as_of', String(as_of).trim());
   if (refresh) params.set('refresh', 'true');
+  if (since) params.set('since', String(since));
   return apiGet(`/advisor/signals/rs-rvol-ema5m?${params.toString()}`);
 };
 

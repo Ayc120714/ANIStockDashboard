@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useDeferredValue } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, useDeferredValue, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { TableSection, TableTitle, TableWrapper, Table } from './SectorOutlook.styles';
 import {
@@ -336,6 +336,7 @@ function SignalsAlertsTab() {
   const [earlyDetectionVerifyResult, setEarlyDetectionVerifyResult] = useState(null);
   const [earlyDetectionVerifyLoading, setEarlyDetectionVerifyLoading] = useState(false);
   const deferredSymbolFilter = useDeferredValue(symbolFilter);
+  const snapshotSinceRef = useRef({});
 
   const handleSort = (col) => {
     if (col === '_actions' || col === '_read') return;
@@ -388,9 +389,12 @@ function SignalsAlertsTab() {
     }
     setMonthlyLoading(true);
     try {
-      const rows = await fetchMonthlyMacdSetup(300);
-      setMonthlySetupData(Array.isArray(rows) ? rows : []);
-      writePageCache(monthlyCacheKey, Array.isArray(rows) ? rows : []);
+      const payload = await fetchMonthlyMacdSetup(300, { since: snapshotSinceRef.current.monthly || '' });
+      if (payload?.unchanged) return;
+      if (payload?.updated_at) snapshotSinceRef.current.monthly = payload.updated_at;
+      const rows = Array.isArray(payload?.data) ? payload.data : [];
+      setMonthlySetupData(rows);
+      writePageCache(monthlyCacheKey, rows);
     } catch (_) {
       /* keep cache */
     } finally {
@@ -420,7 +424,12 @@ function SignalsAlertsTab() {
     const skip = hasCachedSignals && (await shouldSkipScreenFetch(cacheKey));
     if (!skip) {
       try {
-        const payload = await fetchLatestSignalsPayload(250);
+        const payload = await fetchLatestSignalsPayload(250, { since: snapshotSinceRef.current.signals || '' });
+        if (payload?.unchanged) {
+          setSignalsLoading(false);
+          return;
+        }
+        if (payload?.updated_at) snapshotSinceRef.current.signals = payload.updated_at;
         setSignalPayload(payload || null);
         setSignalData(Array.isArray(payload?.data) ? payload.data : []);
         writePageCache(cacheKey, payload || { data: [] });
@@ -429,11 +438,7 @@ function SignalsAlertsTab() {
       }
     }
     setSignalsLoading(false);
-
-    setTimeout(() => {
-      loadMonthlySetup();
-    }, 0);
-  }, [loadMonthlySetup]);
+  }, []);
 
   const loadAlerts = useCallback(() => {
     setAlertsLoading(true);
@@ -450,6 +455,14 @@ function SignalsAlertsTab() {
   useEffect(() => {
     loadSignals();
   }, [loadSignals]);
+
+  // Primary table first. Monthly / custom / early-detection scans used to start
+  // while signals/latest was still reading the full signal history.
+  useEffect(() => {
+    if (view !== 'signals' || signalsLoading) return undefined;
+    const t = setTimeout(() => loadMonthlySetup(), 50);
+    return () => clearTimeout(t);
+  }, [view, signalsLoading, loadMonthlySetup]);
 
   const loadCustomSetup = useCallback(async (refresh = false) => {
     const cacheKey = `advisor_custom_rs_v2_${customSetupMode}`;
@@ -470,7 +483,15 @@ function SignalsAlertsTab() {
 
     if (!hydrated) setCustomSetupLoading(true);
     try {
-      const payload = await fetchCustomRsMacdSetup({ limit: 500, setup_mode: customSetupMode, refresh });
+      const sinceKey = `custom:${customSetupMode}`;
+      const payload = await fetchCustomRsMacdSetup({
+        limit: 500,
+        setup_mode: customSetupMode,
+        refresh,
+        since: snapshotSinceRef.current[sinceKey] || '',
+      });
+      if (payload?.unchanged) return;
+      if (payload?.updated_at) snapshotSinceRef.current[sinceKey] = payload.updated_at;
       const rows = Array.isArray(payload?.data) ? payload.data : [];
       setCustomSetupRows(rows);
       writePageCache(cacheKey, rows);
@@ -486,10 +507,10 @@ function SignalsAlertsTab() {
   }, [customSetupMode]);
 
   useEffect(() => {
-    if (view !== 'signals') return undefined;
-    const t = setTimeout(() => loadCustomSetup(false), 1500);
+    if (view !== 'signals' || signalsLoading) return undefined;
+    const t = setTimeout(() => loadCustomSetup(false), 400);
     return () => clearTimeout(t);
-  }, [view, loadCustomSetup]);
+  }, [view, signalsLoading, loadCustomSetup]);
 
   const EarlyDetectionSortIcon = ({ col }) => {
     if (earlyDetectionSortCol !== col) {
@@ -515,6 +536,7 @@ function SignalsAlertsTab() {
   const loadEarlyDetectionRecent = useCallback(() => {
     setEarlyDetectionLoading(true);
     setEarlyDetectionError(null);
+    const sinceKey = `early:${earlyDetectionTimeframe}`;
     fetchEarlyDetectionRecent({
       timeframe: earlyDetectionTimeframe,
       lookback_days: recentLookbackDaysForTimeframe(earlyDetectionTimeframe),
@@ -522,8 +544,11 @@ function SignalsAlertsTab() {
       dedupe_symbol: true,
       sort_by: earlyDetectionSortCol,
       sort_dir: earlyDetectionSortDir,
+      since: snapshotSinceRef.current[sinceKey] || '',
     })
       .then((payload) => {
+        if (payload?.unchanged) return;
+        if (payload?.updated_at) snapshotSinceRef.current[sinceKey] = payload.updated_at;
         setEarlyDetectionRawRows(Array.isArray(payload?.data) ? payload.data : []);
         setEarlyDetectionMeta({
           timeframe: payload?.timeframe,
@@ -651,12 +676,12 @@ function SignalsAlertsTab() {
   }, []);
 
   useEffect(() => {
-    if (view !== 'signals') return undefined;
+    if (view !== 'signals' || signalsLoading) return undefined;
     setEarlyDetectionPage(1);
     if (earlyDetectionViewMode !== 'recent') return undefined;
-    const t = setTimeout(() => loadEarlyDetectionRecent(), 2000);
+    const t = setTimeout(() => loadEarlyDetectionRecent(), 700);
     return () => clearTimeout(t);
-  }, [view, earlyDetectionViewMode, earlyDetectionTimeframe, loadEarlyDetectionRecent]);
+  }, [view, signalsLoading, earlyDetectionViewMode, earlyDetectionTimeframe, loadEarlyDetectionRecent]);
 
   useEffect(() => {
     if (view !== 'signals' || earlyDetectionViewMode !== 'recent') return undefined;
@@ -990,7 +1015,7 @@ function SignalsAlertsTab() {
 
   return (
     <>
-      {view === 'signals' && <RsRvolEma5mTable />}
+      {view === 'signals' && <RsRvolEma5mTable active={!signalsLoading} />}
       {view === 'signals' && (
         <Box id="advisor-early-detection" sx={{ mb: 2 }}>
           <TableTitle style={{ fontSize: 15, marginBottom: 8, color: '#0b3d91' }}>
