@@ -26,7 +26,7 @@ describe('advisor Daily / Weekly X-EMA5 tabs', () => {
   it('shows Daily_Check and Weekly_Check clauses from the scan payload', () => {
     const view = formatEmaPsarRules({
       scan_id: EMA_PSAR_SCANS.daily.scanId,
-      all: ['Daily_Check greater than 0 — RS(123) vs Nifty 50 crossed above 0'],
+      all: ['Daily_Check greater than 0.1 — (close / close 123 candles ago) / (Nifty close / Nifty close 123 candles ago)'],
       any: ['Close crossed above 1 day ago EMA(1 day ago close, 5)'],
     });
     expect(view.scanId).toBe('DAILY_X_DEMA5_GT_DEMA21_X_PSAR');
@@ -35,7 +35,7 @@ describe('advisor Daily / Weekly X-EMA5 tabs', () => {
   });
 
   it('keeps a distinct page cache per timeframe', () => {
-    expect(LIVE_PAGE_CACHE_KEYS.emaPsarCross('daily')).toBe('advisor_x_ema_psar_v2_daily');
+    expect(LIVE_PAGE_CACHE_KEYS.emaPsarCross('daily')).toBe('advisor_x_ema_psar_v3_daily');
     expect(LIVE_PAGE_CACHE_KEYS.emaPsarCross('weekly')).toContain('weekly');
   });
 });

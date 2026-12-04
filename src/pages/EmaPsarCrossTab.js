@@ -15,7 +15,7 @@ import { fetchEmaPsarCross } from '../api/advisor';
 import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
 import { LIVE_PAGE_CACHE_KEYS } from '../utils/livePageCacheKeys';
 import { readPageCache, writePageCache } from '../utils/pageDataCache';
-import { EMA_PSAR_SCANS, ema5TriggerLabel, formatEmaPsarRules } from '../utils/emaPsarCross';
+import { EMA_PSAR_SCANS, formatEmaPsarRules } from '../utils/emaPsarCross';
 
 const compact = { fontSize: 12, padding: '4px 6px', whiteSpace: 'nowrap' };
 const PAGE_SIZE = 20;
@@ -29,9 +29,6 @@ const COLS = [
   { key: 'ema200', label: 'EMA200', numeric: true },
   { key: 'psar', label: 'PSAR', numeric: true },
   { key: 'volume_ratio', label: 'Vol/EMA20', numeric: true },
-  { key: 'rs_now', label: 'RS', numeric: true },
-  { key: 'market_cap_cr', label: 'MCap Cr', numeric: true },
-  { key: 'ema5_trigger', label: 'EMA5' },
 ];
 
 const fmtPx = (v) => {
@@ -77,7 +74,7 @@ function EmaPsarCrossTab({ timeframe = 'daily' }) {
       const res = await fetchEmaPsarCross({
         timeframe: scan.id,
         limit: 300,
-        symbol_limit: 800,
+        symbol_limit: 2000,
         refresh,
         cache_ttl_sec: 180,
       });
@@ -148,7 +145,7 @@ function EmaPsarCrossTab({ timeframe = 'daily' }) {
         </Typography>
         <Alert severity="info" sx={{ py: 0.5, mb: 1.5, fontSize: 12 }}>
           <div>
-            All of: {(ruleView.all.length ? ruleView.all : [`${scan.checkName} is the advisor RS cross above 0`]).join(' · ')}
+            All of: {(ruleView.all.length ? ruleView.all : [`${scan.checkName} greater than 0.1 versus Nifty`]).join(' · ')}
           </div>
           {ruleView.any.length ? (
             <div>Any one: {ruleView.any.join(' · ')}</div>
@@ -202,7 +199,7 @@ function EmaPsarCrossTab({ timeframe = 'daily' }) {
             {!loading && !pageRows.length ? (
               <tr>
                 <td colSpan={COLS.length} style={{ ...compact, textAlign: 'center', padding: 24, color: '#78909c' }}>
-                  No names pass this scan right now. Volume must be more than 1.2× its {scan.id === 'weekly' ? '20-week' : '20-day'} EMA, and PSAR plus the RS check must both cross on this bar.
+                  No names pass this scan right now. Close must be up and above EMA 21 and EMA 200, volume above 1.2× its {scan.id === 'weekly' ? '20-week' : '20-day'} EMA, PSAR crossed this bar, market cap above 2,000 Cr, and {scan.checkName} above 0.1.
                 </td>
               </tr>
             ) : null}
@@ -218,9 +215,6 @@ function EmaPsarCrossTab({ timeframe = 'daily' }) {
                 <td style={compact}>{fmtPx(row.ema200)}</td>
                 <td style={compact}>{fmtPx(row.psar)}</td>
                 <td style={compact}>{fmtNum(row.volume_ratio)}</td>
-                <td style={compact}>{row.rs_now != null ? fmtNum(row.rs_now, 3) : '—'}</td>
-                <td style={compact}>{fmtNum(row.market_cap_cr, 0)}</td>
-                <td style={compact}>{ema5TriggerLabel(row.ema5_trigger)}</td>
               </tr>
             ))}
           </tbody>

@@ -387,11 +387,11 @@ export const fetchCupSixty = async ({
   return apiGet(`/advisor/signals/cup-sixty?${params.toString()}`);
 };
 
-/** Chartink Daily/Weekly close × EMA5/21/200 × PSAR, with RS Daily_Check / Weekly_Check. */
+/** Chartink Daily/Weekly close × EMA5/21/200 × PSAR, with Daily_Check / Weekly_Check. */
 export const fetchEmaPsarCross = async ({
   timeframe = 'daily',
   limit = 300,
-  symbol_limit = 800,
+  symbol_limit = 2000,
   min_market_cap_cr = 2000,
   refresh = false,
   cache_ttl_sec = 180,

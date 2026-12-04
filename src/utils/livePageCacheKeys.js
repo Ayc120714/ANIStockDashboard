@@ -22,6 +22,6 @@ export const LIVE_PAGE_CACHE_KEYS = {
   dcHalfChecker: (timeframe = '1d') => `dcHalfChecker_v2_${timeframe}`,
   stageEntryTiming: 'advisor_stage_entry_timing_v4',
   compressionBreakout: (timeframe = '1d') => `advisor_compression_breakout_v1_${timeframe}`,
-  emaPsarCross: (timeframe = 'daily') => `advisor_x_ema_psar_v2_${timeframe}`,
+  emaPsarCross: (timeframe = 'daily') => `advisor_x_ema_psar_v3_${timeframe}`,
 };
 export const AI_PICKS_CACHE_KEY = LIVE_PAGE_CACHE_KEYS.aiPicks;

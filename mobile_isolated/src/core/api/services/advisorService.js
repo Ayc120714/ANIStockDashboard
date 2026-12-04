@@ -294,7 +294,7 @@ export const advisorService = {
   fetchEmaPsarCross: ({
     timeframe = 'daily',
     limit = 300,
-    symbol_limit = 800,
+    symbol_limit = 2000,
     min_market_cap_cr = 2000,
     refresh = false,
     timeoutMs,

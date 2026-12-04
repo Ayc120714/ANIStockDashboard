@@ -8,7 +8,6 @@ import {formatINR} from '@core/utils/formatMarket';
 import {safeFetch} from '@core/utils/safeFetch';
 import {usePagedList} from '@hooks/usePagedList';
 import {AYC, mobileStyles} from '@core/theme/mobileStyles';
-import {ema5TriggerLabel} from '@core/utils/emaPsarCross';
 
 const PAGE_SIZE = 15;
 
@@ -28,7 +27,7 @@ export function EmaPsarCrossSection({timeframe = 'daily'}) {
           advisorService.fetchEmaPsarCross({
             timeframe,
             limit: 300,
-            symbol_limit: 800,
+            symbol_limit: 2000,
             timeoutMs: API_TIMEOUT_MS.screenHeavy,
           }),
         {label: timeframe === 'weekly' ? 'Weekly X WEMA5' : 'Daily X DEMA5', timeoutMs: API_TIMEOUT_MS.screenHeavy, retries: 1},
@@ -68,7 +67,7 @@ export function EmaPsarCrossSection({timeframe = 'daily'}) {
       <Text style={styles.hint}>
         {allLines.length
           ? `All of: ${allLines.join(' · ')}`
-          : `${timeframe === 'weekly' ? 'Weekly_Check' : 'Daily_Check'} is the advisor RS cross above 0 vs Nifty.`}
+          : `${timeframe === 'weekly' ? 'Weekly_Check' : 'Daily_Check'} is close vs Nifty over ${timeframe === 'weekly' ? '52 weekly' : '123 daily'} candles, and must be above 0.1.`}
       </Text>
       {anyLines.length ? <Text style={styles.hint}>Any one: {anyLines.join(' · ')}</Text> : null}
       <Pressable onPress={load} style={styles.chip}>
@@ -84,7 +83,7 @@ export function EmaPsarCrossSection({timeframe = 'daily'}) {
       {error ? <Text style={styles.error}>{error}</Text> : null}
       {!loading && !rows.length && !error ? (
         <Text style={styles.empty}>
-          No names pass this scan right now. Volume must be more than 1.2× its {timeframe === 'weekly' ? '20-week' : '20-day'} EMA, and PSAR plus the RS check must both cross on this bar.
+          No names pass this scan right now. Close must be up and above EMA 21 and EMA 200, volume above 1.2× its {timeframe === 'weekly' ? '20-week' : '20-day'} EMA, PSAR crossed this bar, market cap above 2,000 Cr, and {timeframe === 'weekly' ? 'Weekly_Check' : 'Daily_Check'} above 0.1.
         </Text>
       ) : null}
 
@@ -96,10 +95,10 @@ export function EmaPsarCrossSection({timeframe = 'daily'}) {
                 <Text style={[styles.th, styles.colSym]}>Symbol</Text>
                 <Text style={[styles.th, styles.colTv]} />
                 <Text style={[styles.th, styles.colPx]}>Close</Text>
+                <Text style={[styles.th, styles.colPx]}>EMA5</Text>
                 <Text style={[styles.th, styles.colPx]}>EMA21</Text>
+                <Text style={[styles.th, styles.colPx]}>EMA200</Text>
                 <Text style={[styles.th, styles.colNum]}>Vol×</Text>
-                <Text style={[styles.th, styles.colNum]}>RS</Text>
-                <Text style={[styles.th, styles.colPhase]}>EMA5</Text>
               </View>
               {pagedItems.map((row, index) => (
                 <View key={`${row.symbol}-${index}`} style={[styles.tr, index % 2 === 0 ? styles.trAlt : null]}>
@@ -108,10 +107,10 @@ export function EmaPsarCrossSection({timeframe = 'daily'}) {
                     <TradingViewLink symbol={row.symbol} />
                   </View>
                   <Text style={[styles.td, styles.colPx]}>{row.close != null ? formatINR(row.close) : '—'}</Text>
+                  <Text style={[styles.td, styles.colPx]}>{row.ema5 != null ? formatINR(row.ema5) : '—'}</Text>
                   <Text style={[styles.td, styles.colPx]}>{row.ema21 != null ? formatINR(row.ema21) : '—'}</Text>
+                  <Text style={[styles.td, styles.colPx]}>{row.ema200 != null ? formatINR(row.ema200) : '—'}</Text>
                   <Text style={[styles.td, styles.colNum]}>{row.volume_ratio != null ? Number(row.volume_ratio).toFixed(1) : '—'}</Text>
-                  <Text style={[styles.td, styles.colNum]}>{row.rs_now != null ? Number(row.rs_now).toFixed(3) : '—'}</Text>
-                  <Text style={[styles.td, styles.colPhase]} numberOfLines={1}>{ema5TriggerLabel(row.ema5_trigger)}</Text>
                 </View>
               ))}
             </View>
