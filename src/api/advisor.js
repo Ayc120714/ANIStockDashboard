@@ -387,6 +387,25 @@ export const fetchCupSixty = async ({
   return apiGet(`/advisor/signals/cup-sixty?${params.toString()}`);
 };
 
+/** Chartink Daily/Weekly close × EMA5/21/200 × PSAR, with RS Daily_Check / Weekly_Check. */
+export const fetchEmaPsarCross = async ({
+  timeframe = 'daily',
+  limit = 300,
+  symbol_limit = 800,
+  min_market_cap_cr = 2000,
+  refresh = false,
+  cache_ttl_sec = 180,
+} = {}) => {
+  const params = new URLSearchParams();
+  params.set('timeframe', String(timeframe || 'daily'));
+  params.set('limit', String(limit));
+  params.set('symbol_limit', String(symbol_limit));
+  params.set('min_market_cap_cr', String(min_market_cap_cr));
+  params.set('cache_ttl_sec', String(cache_ttl_sec));
+  if (refresh) params.set('refresh', 'true');
+  return apiGet(`/advisor/signals/x-ema-psar?${params.toString()}`);
+};
+
 /** Multi-TF candlestick / gap / chart patterns with probability scores. */
 export const fetchMtfTaSetups = async ({
   timeframes = '1w,1d,4h,1h,15m,5m',

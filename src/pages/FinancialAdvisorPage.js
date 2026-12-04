@@ -24,6 +24,7 @@ import HotSubsectorsTable from '../components/HotSubsectorsTable';
 import MlSetupsTable from '../components/MlSetupsTable';
 import StageEntryTimingTab from './StageEntryTimingTab';
 import CompressionBreakoutTab from './CompressionBreakoutTab';
+import EmaPsarCrossTab from './EmaPsarCrossTab';
 import { addToWatchlist } from '../api/watchlist';
 import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
 import { apiGet } from '../api/apiClient';
@@ -220,6 +221,8 @@ function FinancialAdvisorPage() {
         <Tab label="ML Setups" />
         <Tab label="Stage Analysis" />
         <Tab label="Compression Breakout" />
+        <Tab label="Daily X DEMA5" />
+        <Tab label="Weekly X WEMA5" />
       </Tabs>
       {tab === 0 && <SignalsAlertsTab />}
       {tab === 1 && <RenkoSmartTable />}
@@ -231,6 +234,8 @@ function FinancialAdvisorPage() {
       {tab === 7 && <MlSetupsTable />}
       {tab === 8 && <StageEntryTimingTab />}
       {tab === 9 && <CompressionBreakoutTab />}
+      {tab === 10 && <EmaPsarCrossTab timeframe="daily" />}
+      {tab === 11 && <EmaPsarCrossTab timeframe="weekly" />}
     </TableSection>
   );
 }

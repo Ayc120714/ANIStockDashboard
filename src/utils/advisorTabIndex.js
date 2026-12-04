@@ -1,6 +1,7 @@
 /**
  * Map ?advisorTab= query / deep-link keys to Financial Advisor tab index.
  * Keep in sync with MUI <Tabs> order on FinancialAdvisorPage.
+ * 10 = Daily X DEMA5, 11 = Weekly X WEMA5.
  */
 export function resolveAdvisorTabIndex(advisorTab) {
   const key = String(advisorTab || '').trim().toLowerCase();
@@ -42,6 +43,24 @@ export function resolveAdvisorTabIndex(advisorTab) {
   ) {
     return 9;
   }
+  if (
+    key === 'daily'
+    || key === 'daily_x'
+    || key === 'dema5'
+    || key === 'x_dema5'
+    || key === 'daily_dema5'
+  ) {
+    return 10;
+  }
+  if (
+    key === 'weekly'
+    || key === 'weekly_x'
+    || key === 'wema5'
+    || key === 'x_wema5'
+    || key === 'weekly_wema5'
+  ) {
+    return 11;
+  }
   const n = Number(key);
-  return Number.isFinite(n) && n >= 0 && n <= 9 ? n : 0;
+  return Number.isFinite(n) && n >= 0 && n <= 11 ? n : 0;
 }

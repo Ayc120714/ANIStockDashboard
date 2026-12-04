@@ -291,6 +291,24 @@ export const advisorService = {
       })}`,
       {timeoutMs: timeoutMs ?? T},
     ),
+  fetchEmaPsarCross: ({
+    timeframe = 'daily',
+    limit = 300,
+    symbol_limit = 800,
+    min_market_cap_cr = 2000,
+    refresh = false,
+    timeoutMs,
+  } = {}) =>
+    apiGet(
+      `/advisor/signals/x-ema-psar${toQuery({
+        timeframe,
+        limit,
+        symbol_limit,
+        min_market_cap_cr,
+        refresh: refresh ? true : undefined,
+      })}`,
+      {timeoutMs: timeoutMs ?? T},
+    ),
   fetchCupSixty: ({
     timeframe = 'all',
     limit = 200,

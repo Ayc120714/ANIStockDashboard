@@ -59,6 +59,7 @@ import {HotSubsectorsSignalsSection} from './HotSubsectorsSignalsSection';
 import {MlSetupsSignalsSection} from './MlSetupsSignalsSection';
 import {StageEntryTimingSection} from './StageEntryTimingSection';
 import {CompressionBreakoutSection} from './CompressionBreakoutSection';
+import {EmaPsarCrossSection} from './EmaPsarCrossSection';
 
 import {MOBILE_TIER_TABLE_PAGE_SIZE} from '@core/utils/advisorWebParity';
 
@@ -76,6 +77,8 @@ const TABS = [
   {id: 'ml', label: 'ML Setups'},
   {id: 'stage', label: 'Stage Analysis'},
   {id: 'compression', label: 'Compression Breakout'},
+  {id: 'daily', label: 'Daily X DEMA5'},
+  {id: 'weekly', label: 'Weekly X WEMA5'},
 ];
 
 function formatChgPct(v) {
@@ -757,6 +760,27 @@ export function AdvisorHubScreen({navigation}) {
           }>
           {head}
           <StageEntryTimingSection />
+        </ScrollView>
+      </MobileChrome>
+    );
+  }
+
+  if (tab === 'daily' || tab === 'weekly') {
+    return (
+      <MobileChrome navigation={navigation}>
+        <ScrollView
+          style={{flex: 1}}
+          contentContainerStyle={styles.pad}
+          refreshControl={
+            <RefreshControl
+              refreshing={false}
+              onRefresh={() => {
+                /* Section owns refresh */
+              }}
+            />
+          }>
+          {head}
+          <EmaPsarCrossSection timeframe={tab} />
         </ScrollView>
       </MobileChrome>
     );
