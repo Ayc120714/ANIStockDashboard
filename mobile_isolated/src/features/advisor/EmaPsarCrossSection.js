@@ -7,6 +7,7 @@ import {API_TIMEOUT_MS} from '@core/config/apiTimeouts';
 import {formatINR} from '@core/utils/formatMarket';
 import {safeFetch} from '@core/utils/safeFetch';
 import {usePagedList} from '@hooks/usePagedList';
+import {CopyTradingViewCsvChip} from '@components/CopyTradingViewCsvChip';
 import {AYC, mobileStyles} from '@core/theme/mobileStyles';
 
 const PAGE_SIZE = 15;
@@ -73,6 +74,7 @@ export function EmaPsarCrossSection({timeframe = 'daily'}) {
       <Pressable onPress={load} style={styles.chip}>
         <Text style={styles.chipText}>Refresh</Text>
       </Pressable>
+      <CopyTradingViewCsvChip symbols={rows.map((row) => row.symbol)} title={title} />
 
       {loading && !rows.length ? (
         <View style={styles.loadingWrap}>

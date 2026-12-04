@@ -1,0 +1,20 @@
+---
+description: Stock lists copy through one TradingView CSV action. Do not add a second clipboard format or a page-local copy button.
+globs:
+  - src/pages/**/*.js
+  - src/components/CopyTradingViewCsvButton.js
+  - src/components/TradingViewLink.js
+  - mobile_isolated/src/features/**/*.js
+  - mobile_isolated/src/components/CopyTradingViewCsvChip.js
+alwaysApply: false
+---
+
+# Copy stocks
+
+Every stock table that offers copy uses one setup:
+
+- Text is `buildTradingViewSymbolsCsv`: unique symbols, display order, `NSE:SYM,NSE:SYM`.
+- Web lists without row checkboxes render `CopyTradingViewCsvButton` and pass the filtered symbols (the list on screen, not only the current page).
+- Web lists with checkboxes still call `buildTradingViewSymbolsCsv`. Copy the checked symbols, or the filtered list when none are checked.
+- Mobile lists render `CopyTradingViewCsvChip` (or `shareTradingViewSymbolsCsv`). Do not call `Share.share` with a hand-built symbol string.
+- Button label stays `Copy CSV (n)`, then `Copied!`. Do not add Copy, Export, or a plain comma list of bare symbols.

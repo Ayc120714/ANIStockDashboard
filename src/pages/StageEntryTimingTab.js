@@ -17,7 +17,8 @@ import { FaSort, FaSortDown, FaSortUp } from 'react-icons/fa';
 import { MdRefresh } from 'react-icons/md';
 import { TableSection, TableTitle, TableWrapper, Table } from './SectorOutlook.styles';
 import { fetchStageEntryTiming } from '../api/advisor';
-import { SymbolWithTradingView, symbolCellTdStyle, buildTradingViewSymbolsCsv } from '../components/TradingViewLink';
+import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
+import CopyTradingViewCsvButton from '../components/CopyTradingViewCsvButton';
 import { LIVE_PAGE_CACHE_KEYS } from '../utils/livePageCacheKeys';
 import { readPageCache, writePageCache } from '../utils/pageDataCache';
 import {
@@ -81,7 +82,6 @@ function StageEntryTimingTab() {
   const [mtfConfirm, setMtfConfirm] = useState(true);
   const [minTemplate, setMinTemplate] = useState(6);
   const [sortConfig, setSortConfig] = useState({ key: 'minervini_score', ascending: false });
-  const [copied, setCopied] = useState(false);
 
   const load = useCallback(async ({ refresh = false } = {}) => {
     const cacheKey = `${LIVE_PAGE_CACHE_KEYS.stageEntryTiming}_${barTimeframe}_mtf${mtfConfirm ? 1 : 0}_rs${rsCrossAbove70 ? 1 : 0}`;
@@ -152,18 +152,6 @@ function StageEntryTimingTab() {
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const pageRows = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-  const handleCopyCsv = async () => {
-    const csv = buildTradingViewSymbolsCsv(filtered.map((r) => r.symbol));
-    if (!csv) return;
-    try {
-      await navigator.clipboard.writeText(csv);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setError('Could not copy CSV (use HTTPS or allow clipboard access)');
-    }
-  };
 
   const requestSort = (key) => {
     setSortConfig((prev) => (
@@ -279,15 +267,11 @@ function StageEntryTimingTab() {
         >
           Refresh
         </Button>
-        <Button
-          size="small"
-          variant="contained"
-          disabled={!filtered.length || loading}
-          onClick={handleCopyCsv}
-          sx={{ textTransform: 'none', fontSize: 12 }}
-        >
-          {copied ? 'Copied!' : `Copy CSV (${filtered.length})`}
-        </Button>
+        <CopyTradingViewCsvButton
+          symbols={filtered.map((row) => row.symbol)}
+          disabled={loading}
+          onError={setError}
+        />
       </Box>
 
       {loading && rows.length === 0 ? (

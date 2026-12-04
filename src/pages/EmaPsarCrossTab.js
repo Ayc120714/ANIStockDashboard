@@ -13,6 +13,7 @@ import { MdRefresh } from 'react-icons/md';
 import { TableSection, TableWrapper, Table } from './SectorOutlook.styles';
 import { fetchEmaPsarCross } from '../api/advisor';
 import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
+import CopyTradingViewCsvButton from '../components/CopyTradingViewCsvButton';
 import { LIVE_PAGE_CACHE_KEYS } from '../utils/livePageCacheKeys';
 import { readPageCache, writePageCache } from '../utils/pageDataCache';
 import { EMA_PSAR_SCANS, formatEmaPsarRules } from '../utils/emaPsarCross';
@@ -172,6 +173,11 @@ function EmaPsarCrossTab({ timeframe = 'daily' }) {
         >
           Refresh
         </Button>
+        <CopyTradingViewCsvButton
+          symbols={filtered.map((row) => row.symbol)}
+          disabled={loading}
+          onError={setError}
+        />
         {loading ? <CircularProgress size={22} /> : null}
       </Box>
 

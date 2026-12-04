@@ -21,7 +21,7 @@ import { TableSection, TableTitle, TableWrapper, Table } from './SectorOutlook.s
 import { fetchAnalysisBrief, fetchBatchAnalysisContext, fetchBuyTierCardGrid } from '../api/advisor';
 import { runLiveMarketPageMountPoll, runScreenPayloadFetch } from '../utils/screenPageLoader';
 import { LIVE_PAGE_CACHE_KEYS } from '../utils/livePageCacheKeys';
-import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
+import { SymbolWithTradingView, symbolCellTdStyle, buildTradingViewSymbolsCsv } from '../components/TradingViewLink';
 
 const TF_BLUE = '#1565c0';
 const BORDER = '1px solid #e0e0e0';
@@ -370,21 +370,8 @@ export default function TrendReversalTab() {
     }
   };
 
-  /** Same TradingView paste format as Short Term / Long Term / Advisor: `NSE:SYM,NSE:SYM,...` */
-  const buildTradingViewSymbolsCsv = () => {
-    const seen = new Set();
-    const parts = [];
-    for (const r of sortedTableRows) {
-      const s = String(r.symbol || '').trim().toUpperCase();
-      if (!s || seen.has(s)) continue;
-      seen.add(s);
-      parts.push(`NSE:${s}`);
-    }
-    return parts.join(',');
-  };
-
   const copyCsv = async () => {
-    const text = buildTradingViewSymbolsCsv();
+    const text = buildTradingViewSymbolsCsv(sortedTableRows.map((row) => row.symbol));
     if (!text) {
       setSnack({ open: true, message: 'No symbols to copy' });
       return;

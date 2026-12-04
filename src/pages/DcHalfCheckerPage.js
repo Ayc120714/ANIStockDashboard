@@ -4,7 +4,8 @@ import Pagination from '@mui/material/Pagination';
 import { TableSection, TableTitle, TableWrapper, Table } from './SectorOutlook.styles';
 import { PageContainer, PageTitle } from './ScreensPage.style';
 import { fetchDcHalfChecker } from '../api/advisor';
-import { SymbolWithTradingView, symbolCellTdStyle, buildTradingViewSymbolsCsv } from '../components/TradingViewLink';
+import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
+import CopyTradingViewCsvButton from '../components/CopyTradingViewCsvButton';
 import { useAuth } from '../auth/AuthContext';
 import { LIVE_PAGE_CACHE_KEYS } from '../utils/livePageCacheKeys';
 import { readPageCache, writePageCache } from '../utils/pageDataCache';
@@ -29,7 +30,6 @@ function DcHalfCheckerPage() {
   const [loadError, setLoadError] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: 'bars_since_cross', ascending: true });
   const [asOf, setAsOf] = useState(null);
-  const [copied, setCopied] = useState(false);
   const [requirePsar, setRequirePsar] = useState(false);
   const [volExpandOnly, setVolExpandOnly] = useState(false);
 
@@ -138,18 +138,6 @@ function DcHalfCheckerPage() {
   const pageCount = Math.max(1, Math.ceil(filteredData.length / rowsPerPage));
   const pageRows = filteredData.slice((page - 1) * rowsPerPage, page * rowsPerPage);
 
-  const handleCopyCsv = async () => {
-    const csv = buildTradingViewSymbolsCsv(filteredData.map((r) => r.symbol));
-    if (!csv) return;
-    try {
-      await navigator.clipboard.writeText(csv);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setLoadError('Could not copy CSV (use HTTPS or allow clipboard access)');
-    }
-  };
-
   const requestSort = (key) => {
     setSortConfig((prev) => (
       prev.key === key
@@ -198,15 +186,11 @@ function DcHalfCheckerPage() {
               control={<Switch size="small" checked={volExpandOnly} onChange={(e) => setVolExpandOnly(e.target.checked)} />}
               label="Vol expand"
             />
-            <Button
-              size="small"
-              variant="contained"
-              disabled={!filteredData.length || isLoading}
-              onClick={handleCopyCsv}
-              sx={{ textTransform: 'none', fontSize: 12, whiteSpace: 'nowrap' }}
-            >
-              {copied ? 'Copied!' : `Copy CSV (${filteredData.length})`}
-            </Button>
+            <CopyTradingViewCsvButton
+              symbols={filteredData.map((row) => row.symbol)}
+              disabled={isLoading}
+              onError={setLoadError}
+            />
           </Box>
         </Box>
 
