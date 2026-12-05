@@ -614,6 +614,9 @@ export const fetchMlSetups = async ({
   return apiGet(`/advisor/signals/ml-setups?${params.toString()}`);
 };
 
+/** Day-by-day ₹50K paper book for Algo Performance review. Never includes internal SL. */
+export const fetchPaper50kDaily = async () => apiGet('/advisor/paper-50k/daily', { cache: 'no-store', skipCache: true });
+
 export const fetchSignals = async (symbol, limit = 10) => {
   const data = await apiGet(`/advisor/signals/${symbol}?limit=${limit}`);
   return data?.data ?? [];

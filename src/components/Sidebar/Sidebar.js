@@ -135,9 +135,9 @@ function Sidebar({ variant = 'rail' }) {
           </SidebarItem>
 
           {isAdmin ? (
-            <SidebarItem to="/algo-performance" collapsed={navCollapsed} inDrawer={inDrawer} pathname={pathname} title={navCollapsed ? 'Algo performance' : undefined}>
+            <SidebarItem to="/algo-performance" collapsed={navCollapsed} inDrawer={inDrawer} pathname={pathname} title={navCollapsed ? '₹50K paper' : undefined}>
               <MdAssessment />
-              <span className="label">Algo performance</span>
+              <span className="label">₹50K paper</span>
             </SidebarItem>
           ) : null}
 
