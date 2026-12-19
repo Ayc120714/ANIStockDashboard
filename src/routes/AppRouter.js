@@ -72,6 +72,7 @@ function AppRouter() {
         <Route element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/long-term" element={<PremiumModuleRoute><LongTermPage /></PremiumModuleRoute>} />
+          <Route path="/close-above" element={<Navigate to="/screens?screenTab=weekly" replace />} />
           <Route path="/short-term" element={<PremiumModuleRoute><ShortTermPage /></PremiumModuleRoute>} />
           <Route path="/outlook" element={<OutlookPage />} />
           <Route path="/screens" element={<PremiumModuleRoute><ScreensPage /></PremiumModuleRoute>} />

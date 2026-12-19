@@ -1,4 +1,13 @@
-export const SCREEN_TABS = ['AI Picks', 'Trending', 'Top Movers', 'Volume Movers', 'Alpha Tracker', 'IPOs'];
+export const SCREEN_TABS = [
+  'AI Picks',
+  'Trending',
+  'Top Movers',
+  'Volume Movers',
+  'Alpha Tracker',
+  'Weekly',
+  'Monthly',
+  'IPOs',
+];
 
 const SCREEN_TAB_PARAM_MAP = {
   'ai picks': 'ai-picks',
@@ -6,6 +15,8 @@ const SCREEN_TAB_PARAM_MAP = {
   'top movers': 'top-movers',
   'volume movers': 'volume-movers',
   'alpha tracker': 'alpha-tracker',
+  weekly: 'weekly',
+  monthly: 'monthly',
   ipos: 'ipos',
 };
 
@@ -15,6 +26,8 @@ const SCREEN_TAB_FROM_PARAM = {
   'top-movers': 'Top Movers',
   'volume-movers': 'Volume Movers',
   'alpha-tracker': 'Alpha Tracker',
+  weekly: 'Weekly',
+  monthly: 'Monthly',
   ipos: 'IPOs',
 };
 

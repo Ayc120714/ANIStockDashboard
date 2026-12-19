@@ -8,6 +8,7 @@ import RelativePerformancePage from './RelativePerformancePage';
 import { PageContainer, PageTitle, Tab, TabContainer, TabContent } from './ScreensPage.style';
 import TrendingPage from './TrendingPage';
 import VolumeShockersPage from './VolumeShockersPage';
+import PeriodCloseAbovePage from './PeriodCloseAbovePage';
 import { resolveScreenTab, SCREEN_TABS, screenTabToParam } from '../utils/screenTabUtils';
 
 function ScreensPage() {
@@ -61,6 +62,14 @@ function ScreensPage() {
 
       <TabContent active={activeTab === 'Alpha Tracker'}>
         {activeTab === 'Alpha Tracker' ? <RelativePerformancePage /> : null}
+      </TabContent>
+
+      <TabContent active={activeTab === 'Weekly'}>
+        {activeTab === 'Weekly' ? <PeriodCloseAbovePage timeframe="weekly" /> : null}
+      </TabContent>
+
+      <TabContent active={activeTab === 'Monthly'}>
+        {activeTab === 'Monthly' ? <PeriodCloseAbovePage timeframe="monthly" /> : null}
       </TabContent>
 
       <TabContent active={activeTab === 'IPOs'}>

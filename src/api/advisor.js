@@ -387,6 +387,23 @@ export const fetchCupSixty = async ({
   return apiGet(`/advisor/signals/cup-sixty?${params.toString()}`);
 };
 
+/** Every week or month: names whose close finished above the previous period. */
+export const fetchPeriodCloseAbove = async ({
+  timeframe = 'weekly',
+  limit = 2000,
+  symbol_limit = 2500,
+  refresh = false,
+  cache_ttl_sec = 300,
+} = {}) => {
+  const params = new URLSearchParams();
+  params.set('timeframe', String(timeframe || 'weekly'));
+  params.set('limit', String(limit));
+  params.set('symbol_limit', String(symbol_limit));
+  params.set('cache_ttl_sec', String(cache_ttl_sec));
+  if (refresh) params.set('refresh', 'true');
+  return apiGet(`/advisor/signals/period-close-above?${params.toString()}`);
+};
+
 /** Chartink Daily/Weekly close × EMA5/21/200 × PSAR, with Daily_Check / Weekly_Check. */
 export const fetchEmaPsarCross = async ({
   timeframe = 'daily',

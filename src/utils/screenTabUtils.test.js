@@ -16,4 +16,11 @@ describe('screenTabUtils', () => {
     expect(screenTabToParam('Volume Movers')).toBe('volume-movers');
     expect(resolveScreenTab(screenTabToParam('Trending'))).toBe('Trending');
   });
+
+  it('opens the weekly and monthly close-above audits from Screens', () => {
+    expect(resolveScreenTab('weekly')).toBe('Weekly');
+    expect(resolveScreenTab('monthly')).toBe('Monthly');
+    expect(screenTabToParam('Weekly')).toBe('weekly');
+    expect(resolveScreenTab(screenTabToParam('Monthly'))).toBe('Monthly');
+  });
 });
