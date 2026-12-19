@@ -13,8 +13,8 @@ describe('livePageCacheKeys', () => {
     expect(LIVE_PAGE_CACHE_KEYS.dcHalfChecker('5m')).toBe('dcHalfChecker_v2_5m');
     expect(LIVE_PAGE_CACHE_KEYS.stageEntryTiming).toBe('advisor_stage_entry_timing_v4');
     expect(LIVE_PAGE_CACHE_KEYS.compressionBreakout('1d')).toBe('advisor_compression_breakout_v1_1d');
-    expect(LIVE_PAGE_CACHE_KEYS.periodCloseAbove('weekly')).toBe('advisor_period_close_above_v1_weekly');
-    expect(LIVE_PAGE_CACHE_KEYS.periodCloseAbove('monthly')).toBe('advisor_period_close_above_v1_monthly');
+    expect(LIVE_PAGE_CACHE_KEYS.periodCloseAbove('weekly')).toBe('advisor_period_close_above_v3_weekly');
+    expect(LIVE_PAGE_CACHE_KEYS.periodCloseAbove('monthly')).toBe('advisor_period_close_above_v3_monthly');
   });
 
   it('keeps watchlist prefetch keys in sync with ST/LT pages (regression)', () => {

@@ -23,6 +23,6 @@ export const LIVE_PAGE_CACHE_KEYS = {
   stageEntryTiming: 'advisor_stage_entry_timing_v4',
   compressionBreakout: (timeframe = '1d') => `advisor_compression_breakout_v1_${timeframe}`,
   emaPsarCross: (timeframe = 'daily') => `advisor_x_ema_psar_v3_${timeframe}`,
-  periodCloseAbove: (timeframe = 'weekly') => `advisor_period_close_above_v1_${timeframe}`,
+  periodCloseAbove: (timeframe = 'weekly') => `advisor_period_close_above_v3_${timeframe}`,
 };
 export const AI_PICKS_CACHE_KEY = LIVE_PAGE_CACHE_KEYS.aiPicks;

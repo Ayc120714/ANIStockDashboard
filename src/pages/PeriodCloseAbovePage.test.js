@@ -53,11 +53,23 @@ const weeklyPayload = {
       market_cap: 'Large Cap',
       market_cap_bucket: 'large',
       ts: 7,
-      latest_state: 'side',
-      turned: true,
+      latest_state: 'turn',
       periods: [
-        { key: '2026-12-11', label: '11DEC', state: 'side', pct: -0.4 },
-        { key: '2026-12-18', label: '18DEC', state: 'side', pct: -0.2 },
+        { key: '2026-12-11', label: '11DEC', state: 'turn', pct: -0.4 },
+        { key: '2026-12-18', label: '18DEC', state: 'turn', pct: -0.2 },
+      ],
+    },
+    {
+      symbol: 'SOMANY',
+      sector: 'Industrials',
+      subsector: 'Building Products',
+      market_cap: 'Small Cap',
+      market_cap_bucket: 'small',
+      ts: 8,
+      latest_state: 'up',
+      periods: [
+        { key: '2026-12-11', label: '11DEC', state: 'up', pct: 1.1 },
+        { key: '2026-12-18', label: '18DEC', state: 'turn', pct: -2.4 },
       ],
     },
   ],
@@ -108,16 +120,24 @@ describe('PeriodCloseAbovePage', () => {
     expect(await screen.findByText('ETERNAL')).toBeInTheDocument();
     expect(screen.getByText('BAJFINANCE')).toBeInTheDocument();
     expect(screen.getByText('18DEC')).toBeInTheDocument();
-    expect(screen.getAllByLabelText(/Closed above previous close/).length).toBeGreaterThan(0);
-    expect(screen.getAllByLabelText(/Did not close above previous close/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('button', { name: /insights/i })).not.toBeInTheDocument();
+    expect(screen.getAllByLabelText(/Upside, closed above previous close/).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/Downside, closed below previous close/).length).toBeGreaterThan(0);
   });
 
-  it('filters to names that closed above the previous week', async () => {
+  it('filters to names whose latest column matches UP, SIDE, and TURN', async () => {
     renderPage();
     expect(await screen.findByText('ETERNAL')).toBeInTheDocument();
+    expect(screen.getByText('SOMANY')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'UP' }));
     expect(screen.getByText('ETERNAL')).toBeInTheDocument();
     expect(screen.queryByText('BAJFINANCE')).not.toBeInTheDocument();
+    expect(screen.queryByText('SOMANY')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Downside, closed below previous close/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'TURN' }));
+    expect(screen.getByText('SOMANY')).toBeInTheDocument();
+    expect(screen.getByText('BAJFINANCE')).toBeInTheDocument();
+    expect(screen.queryByText('ETERNAL')).not.toBeInTheDocument();
   });
 
   it('uses the Screens timeframe and hides its own weekly/monthly switcher', async () => {

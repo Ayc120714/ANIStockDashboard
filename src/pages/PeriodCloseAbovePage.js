@@ -10,7 +10,7 @@ import {
   Typography,
 } from '@mui/material';
 import Pagination from '@mui/material/Pagination';
-import { MdBarChart, MdFilterList, MdRefresh } from 'react-icons/md';
+import { MdFilterList, MdRefresh } from 'react-icons/md';
 import { TableSection, TableWrapper, Table } from './SectorOutlook.styles';
 import { fetchPeriodCloseAbove } from '../api/advisor';
 import { SymbolWithTradingView, symbolCellTdStyle } from '../components/TradingViewLink';
@@ -21,7 +21,6 @@ import {
   filterPeriodCloseRows,
   normalizePeriodTimeframe,
   periodArrowTitle,
-  periodCloseInsights,
 } from '../utils/periodCloseAbove';
 
 const PAGE_SIZE = 10;
@@ -44,18 +43,23 @@ const CAP_OPTIONS = [
 
 function PeriodArrow({ period }) {
   const title = periodArrowTitle(period);
-  if (!period || period.state == null) {
+  const state = period?.state;
+  if (state !== 'up' && state !== 'side' && state !== 'turn') {
     return <span title={title} style={{ color: '#b0bec5' }}>—</span>;
   }
-  const up = period.state === 'up';
+  const color = state === 'up' ? '#2e7d32' : state === 'turn' ? '#c62828' : '#1565c0';
   return (
-    <span title={title} aria-label={title} style={{ display: 'inline-flex', color: up ? '#2e7d32' : '#1565c0' }}>
+    <span title={title} aria-label={title} style={{ display: 'inline-flex', color }}>
       <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
-        {up ? (
+        {state === 'up' ? (
           <path d="M4 13 L12 5 M12 5 H7 M12 5 V10" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        ) : (
+        ) : null}
+        {state === 'turn' ? (
+          <path d="M4 5 L12 13 M12 13 H7 M12 13 V8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        ) : null}
+        {state === 'side' ? (
           <path d="M3 9 H14 M14 9 L10 5 M14 9 L10 13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        )}
+        ) : null}
       </svg>
     </span>
   );
@@ -78,7 +82,6 @@ function PeriodCloseAbovePage({ timeframe: timeframeProp } = {}) {
   const [search, setSearch] = useState('');
   const [stateFilter, setStateFilter] = useState('all');
   const [bucket, setBucket] = useState('all');
-  const [insightsOpen, setInsightsOpen] = useState(false);
   const [sortConfig, setSortConfig] = useState({ key: 'ts', ascending: false });
 
   const load = useCallback(async ({ refresh = false } = {}) => {
@@ -142,7 +145,6 @@ function PeriodCloseAbovePage({ timeframe: timeframeProp } = {}) {
     });
   }, [rows, stateFilter, search, bucket, sortConfig]);
 
-  const insights = useMemo(() => periodCloseInsights(rows), [rows]);
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pageCount);
   const pageRows = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
@@ -269,15 +271,6 @@ function PeriodCloseAbovePage({ timeframe: timeframeProp } = {}) {
         <Box sx={{ flex: 1 }} />
         <Button
           size="small"
-          variant="contained"
-          startIcon={<MdBarChart />}
-          onClick={() => setInsightsOpen((open) => !open)}
-          sx={{ bgcolor: NAVY, textTransform: 'none', fontWeight: 700, '&:hover': { bgcolor: '#14324e' } }}
-        >
-          INSIGHTS
-        </Button>
-        <Button
-          size="small"
           variant="outlined"
           startIcon={<MdRefresh />}
           onClick={() => load({ refresh: true })}
@@ -289,22 +282,6 @@ function PeriodCloseAbovePage({ timeframe: timeframeProp } = {}) {
         <CopyTradingViewCsvButton symbols={filtered.map((row) => row.symbol)} disabled={loading} onError={setError} />
         {loading ? <CircularProgress size={22} /> : null}
       </Box>
-
-      {insightsOpen ? (
-        <Alert severity="info" sx={{ mb: 1.5 }}>
-          <div>
-            UP {insights.up} closed above the previous {periodName}. SIDE {insights.side} did not. TURN {insights.turn} changed direction this {periodName}.
-          </div>
-          <div>{rules?.ts}</div>
-          {insights.topSectors.length ? (
-            <div>
-              Leading sectors among names that closed above:{' '}
-              {insights.topSectors.map((item) => `${item.sector} (${item.count})`).join(' · ')}
-            </div>
-          ) : null}
-          {rules?.partial ? <div>{rules.partial}</div> : null}
-        </Alert>
-      ) : null}
 
       {error ? <Alert severity="error" sx={{ mb: 1.5 }}>{error}</Alert> : null}
 
@@ -329,7 +306,7 @@ function PeriodCloseAbovePage({ timeframe: timeframeProp } = {}) {
             {!loading && !pageRows.length ? (
               <tr>
                 <td colSpan={6 + columns.length} style={{ textAlign: 'center', padding: 24, color: '#78909c' }}>
-                  No names match this {periodName}ly check. A name is UP when its {periodName} close is above the previous {periodName} close.
+                  No names match this {periodName}ly check. UP is a higher close, SIDE is an unchanged close, and TURN is a lower close.
                 </td>
               </tr>
             ) : null}

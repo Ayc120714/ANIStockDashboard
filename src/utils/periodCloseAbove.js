@@ -1,7 +1,19 @@
 /** Client filters for the weekly / monthly close-above audit. */
 
+const CLOSE_STATES = new Set(['up', 'side', 'turn']);
+
 export function normalizePeriodTimeframe(raw) {
   return String(raw || '').trim().toLowerCase() === 'monthly' ? 'monthly' : 'weekly';
+}
+
+/** State of the rightmost column. UP / SIDE / TURN match that column only. */
+export function latestColumnState(row) {
+  const periods = Array.isArray(row?.periods) ? row.periods : [];
+  if (periods.length) {
+    const state = periods[periods.length - 1]?.state;
+    return CLOSE_STATES.has(state) ? state : null;
+  }
+  return CLOSE_STATES.has(row?.latest_state) ? row.latest_state : null;
 }
 
 export function filterPeriodCloseRows(rows, { state = 'all', query = '', bucket = 'all' } = {}) {
@@ -9,41 +21,17 @@ export function filterPeriodCloseRows(rows, { state = 'all', query = '', bucket 
   const cap = String(bucket || 'all').toLowerCase();
   const q = String(query || '').trim().toLowerCase();
   return (Array.isArray(rows) ? rows : []).filter((row) => {
-    if (wanted === 'up' && row?.latest_state !== 'up') return false;
-    if (wanted === 'side' && row?.latest_state !== 'side') return false;
-    if (wanted === 'turn' && !row?.turned) return false;
+    if (CLOSE_STATES.has(wanted) && latestColumnState(row) !== wanted) return false;
     if (cap !== 'all' && String(row?.market_cap_bucket || '') !== cap) return false;
     if (q && !String(row?.symbol || '').toLowerCase().includes(q)) return false;
     return true;
   });
 }
 
-export function periodCloseInsights(rows) {
-  const list = Array.isArray(rows) ? rows : [];
-  const sectors = {};
-  let up = 0;
-  let side = 0;
-  let turn = 0;
-  list.forEach((row) => {
-    if (row?.latest_state === 'up') {
-      up += 1;
-      const name = String(row.sector || 'Unknown');
-      sectors[name] = (sectors[name] || 0) + 1;
-    } else if (row?.latest_state === 'side') {
-      side += 1;
-    }
-    if (row?.turned) turn += 1;
-  });
-  const topSectors = Object.entries(sectors)
-    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-    .slice(0, 3)
-    .map(([sector, count]) => ({ sector, count }));
-  return { all: list.length, up, side, turn, topSectors };
-}
-
 export function periodArrowTitle(period) {
   if (!period || period.state == null) return 'No close to compare';
   const pct = period.pct == null ? '' : ` (${Number(period.pct) > 0 ? '+' : ''}${Number(period.pct).toFixed(2)}%)`;
-  if (period.state === 'up') return `Closed above previous close${pct}`;
-  return `Did not close above previous close${pct}`;
+  if (period.state === 'up') return `Upside, closed above previous close${pct}`;
+  if (period.state === 'turn') return `Downside, closed below previous close${pct}`;
+  return `Sideways, close unchanged${pct}`;
 }
