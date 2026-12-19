@@ -71,9 +71,9 @@ describe('periodCloseAbove', () => {
   });
 
   it('describes each period arrow from that week or month close', () => {
-    expect(periodArrowTitle({ state: 'up', pct: 2.5 })).toBe('Upside, closed above previous close (+2.50%)');
-    expect(periodArrowTitle({ state: 'turn', pct: -1 })).toBe('Downside, closed below previous close (-1.00%)');
-    expect(periodArrowTitle({ state: 'side', pct: 0 })).toBe('Sideways, close unchanged (0.00%)');
+    expect(periodArrowTitle({ state: 'up', pct: 2.5 })).toBe('Upside, closed more than 1% above previous close (+2.50%)');
+    expect(periodArrowTitle({ state: 'turn', pct: -1.5 })).toBe('Downside, closed more than 1% below previous close (-1.50%)');
+    expect(periodArrowTitle({ state: 'side', pct: 0.66 })).toBe('Sideways, close within 1% of previous close (+0.66%)');
     expect(periodArrowTitle({ state: null })).toBe('No close to compare');
   });
 });

@@ -121,8 +121,8 @@ describe('PeriodCloseAbovePage', () => {
     expect(screen.getByText('BAJFINANCE')).toBeInTheDocument();
     expect(screen.getByText('18DEC')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /insights/i })).not.toBeInTheDocument();
-    expect(screen.getAllByLabelText(/Upside, closed above previous close/).length).toBeGreaterThan(0);
-    expect(screen.getAllByLabelText(/Downside, closed below previous close/).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/Upside, closed more than 1% above previous close/).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText(/Downside, closed more than 1% below previous close/).length).toBeGreaterThan(0);
   });
 
   it('filters to names whose latest column matches UP, SIDE, and TURN', async () => {
@@ -133,7 +133,7 @@ describe('PeriodCloseAbovePage', () => {
     expect(screen.getByText('ETERNAL')).toBeInTheDocument();
     expect(screen.queryByText('BAJFINANCE')).not.toBeInTheDocument();
     expect(screen.queryByText('SOMANY')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText(/Downside, closed below previous close/)).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Downside, closed more than 1% below previous close/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'TURN' }));
     expect(screen.getByText('SOMANY')).toBeInTheDocument();
     expect(screen.getByText('BAJFINANCE')).toBeInTheDocument();

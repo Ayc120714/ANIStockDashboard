@@ -31,7 +31,7 @@ export function filterPeriodCloseRows(rows, { state = 'all', query = '', bucket 
 export function periodArrowTitle(period) {
   if (!period || period.state == null) return 'No close to compare';
   const pct = period.pct == null ? '' : ` (${Number(period.pct) > 0 ? '+' : ''}${Number(period.pct).toFixed(2)}%)`;
-  if (period.state === 'up') return `Upside, closed above previous close${pct}`;
-  if (period.state === 'turn') return `Downside, closed below previous close${pct}`;
-  return `Sideways, close unchanged${pct}`;
+  if (period.state === 'up') return `Upside, closed more than 1% above previous close${pct}`;
+  if (period.state === 'turn') return `Downside, closed more than 1% below previous close${pct}`;
+  return `Sideways, close within 1% of previous close${pct}`;
 }

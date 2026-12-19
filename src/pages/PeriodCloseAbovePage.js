@@ -306,7 +306,7 @@ function PeriodCloseAbovePage({ timeframe: timeframeProp } = {}) {
             {!loading && !pageRows.length ? (
               <tr>
                 <td colSpan={6 + columns.length} style={{ textAlign: 'center', padding: 24, color: '#78909c' }}>
-                  No names match this {periodName}ly check. UP is a higher close, SIDE is an unchanged close, and TURN is a lower close.
+                  No names match this {periodName}ly check. UP is a close more than 1% higher, SIDE is a close within 1%, and TURN is a close more than 1% lower.
                 </td>
               </tr>
             ) : null}
